@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Hybrid Multimodel Deepfake Detection</title>
+
+<style>
+  /* ==== BACKGROUND ==== */
+  body {
+    margin: 0;
+    height: 100vh;
+    background: linear-gradient(135deg, #667eea, #764ba2, #e96443, #904e95);
+    background-size: 400% 400%;
+    animation: gradientShift 10s ease infinite;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: "Poppins", sans-serif;
+    color: #fff;
+    overflow: hidden;
+  }
+
+  @keyframes gradientShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  /* ==== MAIN CARD ==== */
+  .card {
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 20px;
+    padding: 40px;
+    width: 420px;
+    text-align: center;
+    backdrop-filter: blur(15px);
+    box-shadow: 0 0 25px rgba(0,0,0,0.25);
+    animation: pop 1s ease;
+  }
+
+  @keyframes pop {
+    0% { transform: scale(0.9); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  h1 {
+    font-size: 1.7rem;
+    margin-bottom: 10px;
+    background: linear-gradient(90deg, #ff9a9e, #fad0c4);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  p {
+    font-size: 0.9rem;
+    opacity: 0.9;
+  }
+
+  input[type="file"] {
+    margin-top: 20px;
+    border: 2px dashed rgba(255,255,255,0.4);
+    padding: 20px;
+    width: 100%;
+    border-radius: 15px;
+    color: #fff;
+    cursor: pointer;
+    transition: 0.3s;
+    background: rgba(255,255,255,0.08);
+  }
+
+  input[type="file"]:hover {
+    background: rgba(255,255,255,0.2);
+  }
+
+  button {
+    margin-top: 25px;
+    background: linear-gradient(90deg, #ff9966, #ff5e62);
+    border: none;
+    border-radius: 12px;
+    padding: 12px 24px;
+    color: #fff;
+    font-weight: bold;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+
+  button:hover {
+    transform: scale(1.05);
+    background: linear-gradient(90deg, #ff5e62, #ff9966);
+  }
+
+  .result {
+    margin-top: 20px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 15px;
+    padding: 15px;
+    display: none;
+  }
+
+  footer {
+    position: absolute;
+    bottom: 15px;
+    font-size: 0.8rem;
+    opacity: 0.8;
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>Deepfake Detection Portal</h1>
+    <p>Upload a video or image for authenticity check</p>
+
+    <input type="file" id="fileInput" accept="video/*,image/*" />
+    <button onclick="uploadFile()">Analyze</button>
+
+    <div class="result" id="resultBox">
+      <h3 id="label"></h3>
+      <p id="confidence"></p>
+    </div>
+  </div>
+
+  <footer>Hybrid Multimodel Cloud AI | Aurora UI</footer>
+
+  <script>
+    async function uploadFile() {
+      const input = document.getElementById('fileInput');
+      const resultBox = document.getElementById('resultBox');
+      const label = document.getElementById('label');
+      const conf = document.getElementById('confidence');
+
+      if (input.files.length === 0) {
+        alert("Please choose a file first!");
+        return;
+      }
+
+      const file = input.files[0];
+      const formData = new FormData();
+      formData.append("file", file);
+
+      label.textContent = "Analyzing...";
+      conf.textContent = "";
+      resultBox.style.display = "block";
+
+      try {
+        const res = await fetch("http://127.0.0.1:8000/upload/", {
+          method: "POST",
+          body: formData
+        });
+        if(!res.ok){
+          throw new error(`Server responded with ${res.status}`);
+        }
+
+        const data = await res.json();
+        console.log("✅ Response from backend:", data); // debug
+
+        // Color change logic based on backend result
+        if (data.result) {
+          document.getElementById("result").innerText = data.result;
+        } else {
+          document.getElementById("result").innerText = "Error: No result returned.";
+        }
+      } catch (err) {
+        console.error("❌ Error:", err);
+        document.getElementById("result").innerText = "Error analyzing file.";
+      }
+    }
+  </script>
+</body>
+</html>
